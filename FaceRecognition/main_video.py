@@ -2,29 +2,29 @@ from typing import Union, Any
 import cv2
 from simple_facerec import SimpleFacerec
 import time
-import sqlite3
+
 
 # Encode faces from a folder
 sfr = SimpleFacerec()
-sfr.load_encoding_images("images/")
+sfr.load_encoding_images("FaceRecognition/images")
 
 
 cap = cv2.VideoCapture(0)
 
-# Connect to SQLite database
-conn = sqlite3.connect('EmployeeMonitoring.db')
-cursor = conn.cursor()
-
-# Create events table if it doesn't exist
-cursor.execute('''
-CREATE TABLE IF NOT EXISTS events (
-    event_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    camera_id INTEGER,
-    person_id TEXT,
-    time TEXT
-)
-''')
-conn.commit()
+# # Connect to SQLite database
+# conn = sqlite3.connect('../EmployeeMonitoring.db')
+# cursor = conn.cursor()
+#
+# # Create events table if it doesn't exist
+# cursor.execute('''
+# CREATE TABLE IF NOT EXISTS events (
+#     event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+#     camera_id INTEGER,
+#     person_id TEXT,
+#     time TEXT
+# )
+# ''')
+# conn.commit()
 
 # Dictionary to store the last detection time of each person
 last_detection: dict[Union[str, Any], float] = {}
@@ -43,16 +43,16 @@ while True:
         cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 0, 200), 4)
 
         # Check if the person was detected recently
-        if name not in last_detection or (time.time() - last_detection[name]) > 60:  # 60-second threshold
-            # Insert event into the database
-            cursor.execute('''
-            INSERT INTO events (camera_id, person_id, time)
-            VALUES (?, ?, ?)
-            ''', (2, name, current_time))
-            conn.commit()
-
-            # Update the last detection time
-            last_detection[name] = time.time()
+        # if name not in last_detection or (time.time() - last_detection[name]) > 60:  # 60-second threshold
+        #     # Insert event into the database
+        #     cursor.execute('''
+        #     INSERT INTO events (camera_id, person_id, time)
+        #     VALUES (?, ?, ?)
+        #     ''', (2, name, current_time))
+        #     conn.commit()
+        #
+        #     # Update the last detection time
+        #     last_detection[name] = time.time()
 
     cv2.imshow("Frame", frame)
 
@@ -61,4 +61,4 @@ while True:
 
 cap.release()
 cv2.destroyAllWindows()
-conn.close()
+# conn.close()

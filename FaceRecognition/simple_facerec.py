@@ -20,7 +20,7 @@ class SimpleFacerec:
         """
 
         # Check if encodings file exists
-        encodings_file = "FaceRecognition/images/encodings.pkl"
+        encodings_file = "/Users/mohamed/Documents/Projects/EmployeeMonitoring/FaceRecognition/images/encodings.pkl"
         if os.path.exists(encodings_file):
             # Load encodings from file
             with open(encodings_file, "rb") as f:

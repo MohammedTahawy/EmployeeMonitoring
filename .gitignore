@@ -1,0 +1,10 @@
+# macOS & IDE
+.DS_Store
+.idea/
+__pycache__/
+*.pyc
+identifier.sqlite
+
+# Large model variants & dataset archived in GitHub Release v1.0.0
+FireDetection/models/
+FireDetection/dataset/

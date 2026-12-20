@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workplace Safety &amp; Hazard Compliance Console — Interactive Demo</title>
+  <style>
+    :root {
+      --bg-base: #080c14;
+      --bg-card: #0f172a;
+      --bg-card-subtle: #131d35;
+      --bg-input: #070b12;
+      --border: #1e293b;
+      --border-focus: #3b82f6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #3b82f6;
+      --accent: #6366f1;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .wrapper { max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; display: flex; flex-direction: column; gap: 18px; }
+    .top-bar {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font-size: 21px;
+      background: linear-gradient(135deg, #ef4444, #f59e0b); box-shadow: 0 4px 14px rgba(239,68,68,.3);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; }
+    .brand p { font-size: .82rem; color: var(--text-muted); }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      font-size: .74rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-card-subtle); color: var(--text-muted); font-family: var(--font-mono);
+    }
+    .badge.live { color: #6ee7b7; border-color: rgba(16,185,129,.4); background: rgba(16,185,129,.12); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .kpi-label { font-size: .76rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-value { font-size: 1.45rem; font-weight: 700; font-family: var(--font-mono); }
+    .kpi-sub { font-size: .75rem; color: var(--text-dim); }
+    .main-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .card-title { font-size: .95rem; font-weight: 600; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 8px; font-size: .8rem; cursor: pointer; transition: .15s;
+    }
+    .tab-btn:hover { color: var(--text-main); border-color: #334155; }
+    .tab-btn.active { background: rgba(59,130,246,.16); color: #93c5fd; border-color: var(--primary); font-weight: 600; }
+    .viewport {
+      position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+      background: #04070d; aspect-ratio: 16 / 9;
+    }
+    .viewport svg { width: 100%; height: 100%; display: block; }
+    .cam-hud {
+      position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between;
+      font-family: var(--font-mono); font-size: .72rem; pointer-events: none;
+    }
+    .hud-pill {
+      background: rgba(8,12,20,.78); border: 1px solid rgba(148,163,184,.2); backdrop-filter: blur(6px);
+      padding: 3px 8px; border-radius: 6px; color: #e2e8f0;
+    }
+    .hud-rec { color: #fca5a5; border-color: rgba(239,68,68,.4); }
+    .controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .slider-group { display: flex; align-items: center; gap: 10px; font-size: .8rem; color: var(--text-muted); }
+    input[type="range"] { accent-color: var(--primary); width: 140px; }
+    .meta-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      font-size: .78rem;
+    }
+    .meta-strip span { color: var(--text-dim); display: block; font-size: .7rem; }
+    .meta-strip strong { font-family: var(--font-mono); color: #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 600; font-size: .73rem; text-transform: uppercase; }
+    td.mono { font-family: var(--font-mono); font-size: .76rem; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 600;
+    }
+    .pill-fire { background: rgba(239,68,68,.16); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
+    .pill-smoke { background: rgba(245,158,11,.16); color: #fcd34d; border: 1px solid rgba(245,158,11,.35); }
+    .pill-phone { background: rgba(99,102,241,.16); color: #c7d2fe; border: 1px solid rgba(99,102,241,.35); }
+    .pill-attend { background: rgba(16,185,129,.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
+    .api-controls { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; }
+    select, button.primary-btn {
+      background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: .8rem; font-family: var(--font-mono);
+    }
+    button.primary-btn {
+      background: var(--primary); border-color: var(--primary); font-family: var(--font-sans); font-weight: 600; cursor: pointer;
+    }
+    button.primary-btn:hover { background: #2563eb; }
+    pre {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; font-family: var(--font-mono); font-size: .76rem; color: #cbd5e1;
+      overflow: auto; max-height: 290px; white-space: pre-wrap;
+    }
+    .footer-note {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-size: .78rem; color: var(--text-dim); padding-top: 6px; border-top: 1px solid var(--border);
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .scan-line { animation: scan 3.4s linear infinite; }
+    @keyframes scan { 0% { transform: translateY(0); } 100% { transform: translateY(360px); } }
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+      .api-controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <h1>Workplace Safety &amp; Hazard Compliance Platform</h1>
+          <p>Interactive Multi-Camera YOLO11 + OpenCV Face Recognition + FastAPI Audit Console</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge live">● SIMULATION LIVE</span>
+        <span class="badge">PyTorch · MPS</span>
+        <span class="badge">YOLO11 / YOLOv9</span>
+        <span class="badge">FastAPI + SQLite</span>
+        <a class="badge" href="https://github.com/MohammedTahawy/EmployeeMonitoring" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <span class="kpi-label">Active Detectors</span>
+        <span class="kpi-value" style="color:#60a5fa">4</span>
+        <span class="kpi-sub">Fire · Smoking · Phone · Face ID</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Inference Latency</span>
+        <span class="kpi-value" id="kpi-latency" style="color:#34d399">38 ms</span>
+        <span class="kpi-sub">Apple MPS GPU acceleration</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Frame Rate</span>
+        <span class="kpi-value" id="kpi-fps" style="color:#c4b5fd">26.3 FPS</span>
+        <span class="kpi-sub">Single-stream deduplicated</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi-label">Logged Incidents</span>
+        <span class="kpi-value" id="kpi-events" style="color:#fbbf24">8</span>
+        <span class="kpi-sub">Persisted to EmployeeMonitoring.db</span>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Multi-Camera CCTV Detection Feed</div>
+          <div class="tabs" id="cam-tabs">
+            <button class="tab-btn active" data-cam="fire">🔥 CAM-01 Fire Zone</button>
+            <button class="tab-btn" data-cam="smoking">🚬 CAM-02 Assembly</button>
+            <button class="tab-btn" data-cam="phone">📱 CAM-03 Restricted Lab</button>
+            <button class="tab-btn" data-cam="face">👤 CAM-04 Entrance</button>
+          </div>
+        </div>
+
+        <div class="viewport">
+          <svg id="scene-svg" viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="cam-hud">
+            <span class="hud-pill hud-rec" id="hud-cam">● REC · CAM-01 · WAREHOUSE EAST</span>
+            <span class="hud-pill" id="hud-clock">2026-12-20 14:15:00</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="slider-group">
+            <label for="conf-slider">Confidence Threshold:</label>
+            <input type="range" id="conf-slider" min="20" max="95" value="45" />
+            <strong id="conf-val" style="font-family:var(--font-mono);color:#93c5fd">45%</strong>
+          </div>
+          <button class="primary-btn" id="trigger-log-btn">+ Log Simulated Event to SQLite</button>
+        </div>
+
+        <div class="meta-strip">
+          <div><span>Model Weight</span><strong id="meta-model">FireDetection/fire.pt</strong></div>
+          <div><span>Detected Class</span><strong id="meta-class">fire</strong></div>
+          <div><span>Alert Status</span><strong id="meta-status">ALERT TRIGGERED</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">FastAPI REST Endpoint Tester (<code>api.py</code>)</div>
+          <span class="badge">SQLite · Pydantic</span>
+        </div>
+        <div class="api-controls">
+          <select id="api-endpoint">
+            <option value="/fire/">GET /fire/{employee_id}</option>
+            <option value="/smoking/">GET /smoking/{employee_id}</option>
+            <option value="/using_phone/">GET /using_phone/{employee_id}</option>
+            <option value="/attendance_report/">GET /attendance_report/{employee_id}</option>
+          </select>
+          <select id="api-emp">
+            <option value="1">ID 1 · Abderhman</option>
+            <option value="2">ID 2 · Abdullah</option>
+            <option value="3">ID 3 · Khalid</option>
+            <option value="4">ID 4 · Mohamed A.</option>
+            <option value="5">ID 5 · Mohamed K.</option>
+          </select>
+          <button class="primary-btn" id="run-api-btn">Send</button>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:.75rem;color:var(--text-muted)">
+          Request: <span id="api-url" style="color:#6ee7b7">GET /fire/1</span> &nbsp;·&nbsp; Status: <span style="color:#34d399">200 OK</span>
+        </div>
+        <pre id="api-output"></pre>
+
+        <div style="margin-top:4px">
+          <div class="card-title" style="margin-bottom:8px">Recent Pipeline Architecture</div>
+          <div style="font-size:.79rem;color:var(--text-muted);line-height:1.6">
+            CCTV Stream → <code>OpenCV</code> → <code>YOLO11 / dlib</code> (MPS) → Cooldown Deduplication → <code>EmployeeMonitoring.db</code> → <code>FastAPI</code> / <code>Streamlit (st.py)</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">SQLite <code>events</code> Audit Log</div>
+        <span class="badge">Schema: event_id, employee_id, employee_name, event, time</span>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Employee</th><th>Event</th><th>Camera / Model</th><th>Timestamp</th></tr>
+          </thead>
+          <tbody id="events-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Built by <a href="https://mohammedtahawy.github.io" target="_blank" rel="noopener">Mohamed Abdulhamid Tahawy</a> · Client-side simulation of the Python PyTorch + FastAPI backend.</span>
+      <span><a href="https://github.com/MohammedTahawy/EmployeeMonitoring/releases/tag/v1.0.0" target="_blank" rel="noopener">Download Model Weights &amp; Dataset (v1.0.0) ↗</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const employees = {
+      1: "Abderhman Lashin",
+      2: "Abdullah Naser",
+      3: "Khalid Ashraf",
+      4: "Mohamed Ahmed",
+      5: "Mohamed Karam",
+    };
+
+    let events = [
+      { event_id: 101, employee_id: 1, employee_name: "Abderhman Lashin", event: "attend", source: "CAM-04 · FaceID", time: "2026-12-20 08:57:14" },
+      { event_id: 102, employee_id: 2, employee_name: "Abdullah Naser", event: "attend", source: "CAM-04 · FaceID", time: "2026-12-20 09:02:41" },
+      { event_id: 103, employee_id: 3, employee_name: "Khalid Ashraf", event: "using phone", source: "CAM-03 · yolo11n.pt", time: "2026-12-20 10:18:05" },
+      { event_id: 104, employee_id: 4, employee_name: "Mohamed Ahmed", event: "attend", source: "CAM-04 · FaceID", time: "2026-12-20 09:05:19" },
+      { event_id: 105, employee_id: 1, employee_name: "Abderhman Lashin", event: "fire", source: "CAM-01 · fire.pt", time: "2026-12-20 11:42:33" },
+      { event_id: 106, employee_id: 2, employee_name: "Abdullah Naser", event: "smoking cigarette", source: "CAM-02 · detection_module.pt", time: "2026-12-20 12:15:52" },
+      { event_id: 107, employee_id: 5, employee_name: "Mohamed Karam", event: "attend", source: "CAM-04 · FaceID", time: "2026-12-20 08:59:08" },
+      { event_id: 108, employee_id: 4, employee_name: "Mohamed Ahmed", event: "using phone", source: "CAM-03 · yolo11n.pt", time: "2026-12-20 13:09:44" },
+    ];
+
+    const cameras = {
+      fire: {
+        hud: "● REC · CAM-01 · WAREHOUSE EAST",
+        model: "FireDetection/fire.pt",
+        cls: "fire",
+        eventType: "fire",
+        empId: 1,
+        latency: "38 ms",
+        fps: "26.3 FPS",
+        boxes: [
+          { x: 255, y: 120, w: 150, h: 155, label: "fire", conf: 89, color: "#ef4444" },
+          { x: 425, y: 165, w: 92, h: 120, label: "smoke plume", conf: 62, color: "#f59e0b" }
+        ],
+        bg: `
+          <rect width="640" height="360" fill="#090d16"/>
+          <polygon points="0,285 640,285 640,360 0,360" fill="#111827"/>
+          <rect x="40" y="95" width="110" height="190" fill="#162032" stroke="#24344d"/>
+          <rect x="500" y="80" width="105" height="205" fill="#162032" stroke="#24344d"/>
+          <ellipse cx="330" cy="225" rx="60" ry="38" fill="rgba(239,68,68,.28)"/>
+          <path d="M330 138 C355 170 368 198 354 235 C346 255 314 256 302 232 C290 206 306 172 330 138 Z" fill="#f97316"/>
+          <path d="M330 168 C344 190 348 210 340 232 C334 242 320 242 315 228 C310 212 318 190 330 168 Z" fill="#fde047"/>
+          <circle cx="465" cy="205" r="28" fill="rgba(148,163,184,.18)"/>
+          <circle cx="478" cy="185" r="22" fill="rgba(148,163,184,.14)"/>
+        `
+      },
+      smoking: {
+        hud: "● REC · CAM-02 · ASSEMBLY FLOOR",
+        model: "SmokingDetection/detection_module.pt",
+        cls: "cigarette",
+        eventType: "smoking cigarette",
+        empId: 2,
+        latency: "42 ms",
+        fps: "23.8 FPS",
+        boxes: [
+          { x: 265, y: 80, w: 120, h: 215, label: "Abdullah Naser", conf: 94, color: "#10b981" },
+          { x: 325, y: 150, w: 54, h: 36, label: "cigarette", conf: 78, color: "#f59e0b" }
+        ],
+        bg: `
+          <rect width="640" height="360" fill="#090f19"/>
+          <rect x="0" y="290" width="640" height="70" fill="#131c2e"/>
+          <rect x="30" y="130" width="160" height="160" fill="#162135" stroke="#25344f"/>
+          <circle cx="320" cy="128" r="30" fill="#334155"/>
+          <rect x="285" y="160" width="70" height="122" rx="18" fill="#1e293b"/>
+          <line x1="335" y1="168" x2="365" y2="162" stroke="#f8fafc" stroke-width="4"/>
+          <circle cx="367" cy="162" r="3.5" fill="#fb923c"/>
+          <path d="M368 156 Q378 140 368 124" stroke="rgba(226,232,240,.35)" stroke-width="3" fill="none"/>
+        `
+      },
+      phone: {
+        hud: "● REC · CAM-03 · RESTRICTED LAB",
+        model: "CallDetection/yolo11n.pt",
+        cls: "cell phone",
+        eventType: "using phone",
+        empId: 3,
+        latency: "29 ms",
+        fps: "34.4 FPS",
+        boxes: [
+          { x: 245, y: 78, w: 145, h: 220, label: "Khalid Ashraf", conf: 92, color: "#10b981" },
+          { x: 332, y: 158, w: 46, h: 66, label: "cell phone", conf: 84, color: "#6366f1" }
+        ],
+        bg: `
+          <rect width="640" height="360" fill="#090d18"/>
+          <rect x="0" y="290" width="640" height="70" fill="#111a2c"/>
+          <rect x="460" y="75" width="130" height="90" rx="6" fill="#0f1b2d" stroke="#334155"/>
+          <text x="478" y="116" fill="#64748b" font-family="monospace" font-size="11">NO PHONES</text>
+          <text x="492" y="134" fill="#ef4444" font-family="monospace" font-size="11">ZONE 3</text>
+          <circle cx="315" cy="126" r="30" fill="#334155"/>
+          <rect x="278" y="158" width="74" height="126" rx="18" fill="#1e293b"/>
+          <rect x="342" y="172" width="22" height="40" rx="4" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+        `
+      },
+      face: {
+        hud: "● REC · CAM-04 · MAIN ENTRANCE",
+        model: "FaceRecognition/encodings.pkl",
+        cls: "attend",
+        eventType: "attend",
+        empId: 4,
+        latency: "33 ms",
+        fps: "30.3 FPS",
+        boxes: [
+          { x: 255, y: 82, w: 130, h: 148, label: "Mohamed Ahmed (ID:4)", conf: 97, color: "#10b981" }
+        ],
+        bg: `
+          <rect width="640" height="360" fill="#08101a"/>
+          <rect x="210" y="40" width="220" height="270" rx="4" fill="#0e1a2b" stroke="#223650" stroke-width="2"/>
+          <circle cx="320" cy="148" r="42" fill="#334155"/>
+          <rect x="262" y="198" width="116" height="112" rx="26" fill="#1e293b"/>
+          <circle cx="305" cy="142" r="4" fill="#94a3b8"/>
+          <circle cx="335" cy="142" r="4" fill="#94a3b8"/>
+          <line x1="305" y1="164" x2="335" y2="164" stroke="#94a3b8" stroke-width="2"/>
+        `
+      }
+    };
+
+    let activeCam = "fire";
+    const sceneSvg = document.getElementById("scene-svg");
+    const confSlider = document.getElementById("conf-slider");
+    const confVal = document.getElementById("conf-val");
+
+    function renderScene() {
+      const cam = cameras[activeCam];
+      const thresh = Number(confSlider.value);
+      confVal.textContent = thresh + "%";
+      document.getElementById("hud-cam").textContent = cam.hud;
+      document.getElementById("meta-model").textContent = cam.model;
+      document.getElementById("meta-class").textContent = cam.cls;
+      document.getElementById("kpi-latency").textContent = cam.latency;
+      document.getElementById("kpi-fps").textContent = cam.fps;
+
+      const shown = cam.boxes.filter(b => b.conf >= thresh);
+      document.getElementById("meta-status").textContent =
+        shown.length ? (activeCam === "face" ? "ATTENDANCE LOGGED" : "ALERT TRIGGERED") : "BELOW THRESHOLD";
+      document.getElementById("meta-status").style.color =
+        shown.length ? (activeCam === "face" ? "#34d399" : "#fca5a5") : "#94a3b8";
+
+      const boxesSvg = shown.map(b => `
+        <g>
+          <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${b.color}18" stroke="${b.color}" stroke-width="2.5" rx="4"/>
+          <rect x="${b.x}" y="${b.y - 22}" width="${Math.max(105, b.label.length * 7.8 + 42)}" height="20" fill="${b.color}" rx="3"/>
+          <text x="${b.x + 6}" y="${b.y - 8}" fill="#04070d" font-family="monospace" font-size="11" font-weight="700">${b.label} ${b.conf}%</text>
+        </g>
+      `).join("");
+
+      sceneSvg.innerHTML = `${cam.bg}<rect class="scan-line" x="0" y="0" width="640" height="2" fill="rgba(59,130,246,.35)"/>${boxesSvg}`;
+    }
+
+    function pillClass(ev) {
+      if (ev === "fire") return "pill pill-fire";
+      if (ev.includes("smoking")) return "pill pill-smoke";
+      if (ev.includes("phone")) return "pill pill-phone";
+      return "pill pill-attend";
+    }
+
+    function renderEvents() {
+      document.getElementById("kpi-events").textContent = events.length;
+      document.getElementById("events-tbody").innerHTML = [...events].reverse().map(e => `
+        <tr>
+          <td class="mono">#${e.event_id}</td>
+          <td>${e.employee_name} <span style="color:#64748b">(ID:${e.employee_id})</span></td>
+          <td><span class="${pillClass(e.event)}">${e.event}</span></td>
+          <td class="mono">${e.source}</td>
+          <td class="mono">${e.time}</td>
+        </tr>
+      `).join("");
+    }
+
+    function runApi() {
+      const ep = document.getElementById("api-endpoint").value;
+      const empId = Number(document.getElementById("api-emp").value);
+      const url = `GET ${ep}${empId}`;
+      document.getElementById("api-url").textContent = url;
+
+      let payload;
+      if (ep === "/attendance_report/") {
+        const empName = employees[empId];
+        const attended = events.some(e => e.employee_id === empId && e.event === "attend");
+        payload = {
+          employee_id: empId,
+          employee_name: empName,
+          attendance: {
+            "18-12-2026": attended ? "2026-12-18 09:01:12" : "absent",
+            "19-12-2026": attended ? "2026-12-19 08:58:40" : "absent",
+            "20-12-2026": attended ? "2026-12-20 09:00:15" : "absent"
+          }
+        };
+      } else {
+        const map = { "/fire/": "fire", "/smoking/": "smoking cigarette", "/using_phone/": "using phone" };
+        const evType = map[ep];
+        payload = events
+          .filter(e => e.employee_id === empId && e.event === evType)
+          .map(({ event_id, employee_id, employee_name, event, time }) => ({ event_id, employee_id, employee_name, event, time }));
+      }
+      document.getElementById("api-output").textContent = JSON.stringify(payload, null, 2);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCam = btn.dataset.cam;
+        renderScene();
+      });
+    });
+
+    confSlider.addEventListener("input", renderScene);
+    document.getElementById("run-api-btn").addEventListener("click", runApi);
+    document.getElementById("api-endpoint").addEventListener("change", runApi);
+    document.getElementById("api-emp").addEventListener("change", runApi);
+
+    document.getElementById("trigger-log-btn").addEventListener("click", () => {
+      const cam = cameras[activeCam];
+      const now = new Date().toISOString().replace("T", " ").slice(0, 19);
+      events.push({
+        event_id: events[events.length - 1].event_id + 1,
+        employee_id: cam.empId,
+        employee_name: employees[cam.empId],
+        event: cam.eventType,
+        source: `${cam.hud.split(" · ")[1]} · ${cam.model.split("/").pop()}`,
+        time: now
+      });
+      renderEvents();
+      runApi();
+    });
+
+    setInterval(() => {
+      document.getElementById("hud-clock").textContent = new Date().toISOString().replace("T", " ").slice(0, 19);
+    }, 1000);
+
+    renderScene();
+    renderEvents();
+    runApi();
+  </script>
+</body>
+</html>

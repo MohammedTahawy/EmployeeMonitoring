@@ -3,12 +3,14 @@ import cvzone
 import cv2
 import math
 
+import torch
 
+device = 'mps' if torch.backends.mps.is_available() else 'cpu' 
 
 
 # Running real time from webcam
-cap = cv2.VideoCapture('fire4.mp4')
-model = YOLO('fire.pt')
+cap = cv2.VideoCapture('FireDetection/fire4.mp4')
+model = YOLO('FireDetection/fire.pt')
 
 
 # Reading the classes
@@ -17,7 +19,7 @@ classnames = ['fire']
 while True:
     ret,frame = cap.read()
     frame = cv2.resize(frame,(640,480))
-    result = model(frame,stream=True)
+    result = model(frame,device=device,stream=True)
 
     # Getting bbox,confidence and class names informations to work with
     for info in result:
